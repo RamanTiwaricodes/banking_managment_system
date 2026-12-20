@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Saved Beneficiaries{% endblock %}
+{% block page_heading %}Saved Beneficiaries{% endblock %}
+{% block page_subheading %}Manage trusted payees for one-click fund transfers{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="bank-card p-4">
+      <h6 class="fw-bold mb-3" style="color: var(--navy-900);"><i class="fa-solid fa-user-plus me-2"></i>Add New Beneficiary</h6>
+      <form method="POST" action="{{ url_for('customer.beneficiaries') }}" class="show-loader">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Nickname *</label>
+          <input type="text" name="nickname" class="form-control" required placeholder="e.g. Priya, Rent, Office" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Beneficiary Full Name *</label>
+          <input type="text" name="beneficiary_name" class="form-control" required placeholder="e.g. Priya Patel" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Account Number *</label>
+          <input type="text" name="account_number" class="form-control font-monospace" required pattern="\d{10,16}" placeholder="e.g. 100202600003" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">IFSC Code *</label>
+          <input type="text" name="ifsc_code" class="form-control font-monospace" required value="{{ bank_ifsc }}" />
+        </div>
+        <button type="submit" class="btn btn-navy w-100"><i class="fa-solid fa-floppy-disk me-2"></i>Save Beneficiary</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="bank-card overflow-hidden">
+      <div class="p-3 border-bottom">
+        <h6 class="fw-bold mb-0" style="color: var(--navy-900);">Saved Payees ({{ beneficiaries | length }})</h6>
+      </div>
+      <div class="table-responsive">
+        <table class="table bank-table">
+          <thead>
+            <tr>
+              <th>Nickname</th>
+              <th>Account Holder</th>
+              <th>Account No.</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in beneficiaries %}
+            <tr>
+              <td class="fw-bold" style="color: var(--navy-900);">{{ b.nickname }}</td>
+              <td class="small">{{ b.beneficiary_name }}</td>
+              <td class="font-monospace small">{{ b.account_number }}</td>
+              <td class="text-end text-nowrap">
+                <a href="{{ url_for('banking.operations', tab='transfer', to=b.account_number) }}" class="btn btn-sm btn-navy py-1 px-2">
+                  <i class="fa-solid fa-paper-plane me-1"></i> Pay
+                </a>
+                <form method="POST" action="{{ url_for('customer.delete_beneficiary', beneficiary_id=b.id) }}" class="d-inline" data-confirm="Remove beneficiary '{{ b.nickname }}'?">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="btn btn-sm btn-light border py-1 px-2"><i class="fa-solid fa-trash text-danger"></i></button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-4">No saved beneficiaries yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

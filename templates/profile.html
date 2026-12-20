@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Profile & Security{% endblock %}
+{% block page_heading %}Profile &amp; Security{% endblock %}
+{% block page_subheading %}Keep your personal details and password up to date{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="bank-card p-4 text-center h-100">
+      <div class="avatar-circle mx-auto mb-3" style="width: 74px; height: 74px; font-size: 1.9rem;">
+        {{ customer.full_name[0] | upper }}
+      </div>
+      <h5 class="fw-bold mb-1" style="color: var(--navy-900);">{{ customer.full_name }}</h5>
+      <div class="text-muted small mb-2">{{ customer.email }}</div>
+      <span class="status-pill pill-{{ customer.status }} mb-3">{{ customer.status }}</span>
+      <hr />
+      <div class="text-start small d-grid gap-2">
+        <div class="d-flex justify-content-between"><span class="text-muted">Customer Code</span><strong class="font-monospace">{{ customer.customer_code }}</strong></div>
+        <div class="d-flex justify-content-between"><span class="text-muted">Phone</span><strong>{{ customer.phone }}</strong></div>
+        <div class="d-flex justify-content-between"><span class="text-muted">ID Proof</span><strong>{{ customer.id_proof_type }}</strong></div>
+        <div class="d-flex justify-content-between"><span class="text-muted">Accounts Held</span><strong>{{ accounts | length }}</strong></div>
+        <div class="d-flex justify-content-between"><span class="text-muted">Member Since</span><strong>{{ customer.created_at[:10] }}</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="bank-card p-4 mb-4">
+      <h6 class="fw-bold mb-3" style="color: var(--navy-900);"><i class="fa-solid fa-user-pen me-2"></i>Update Personal Information</h6>
+      <form method="POST" action="{{ url_for('customer.profile') }}" class="show-loader">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Full Name</label>
+            <input type="text" name="full_name" class="form-control" value="{{ customer.full_name }}" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Email Address</label>
+            <input type="email" name="email" class="form-control" value="{{ customer.email }}" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Phone Number</label>
+            <input type="tel" name="phone" class="form-control" value="{{ customer.phone }}" required pattern="\d{10}" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Date of Birth</label>
+            <input type="date" name="date_of_birth" class="form-control" value="{{ customer.date_of_birth or '' }}" />
+          </div>
+          <div class="col-md-8">
+            <label class="form-label small fw-semibold">Address</label>
+            <input type="text" name="address" class="form-control" value="{{ customer.address }}" required />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">City</label>
+            <input type="text" name="city" class="form-control" value="{{ customer.city }}" />
+          </div>
+        </div>
+        <div class="mt-3 text-end">
+          <button type="submit" class="btn btn-navy px-4"><i class="fa-solid fa-floppy-disk me-2"></i>Save Profile</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="bank-card p-4">
+      <h6 class="fw-bold mb-3" style="color: var(--navy-900);"><i class="fa-solid fa-key me-2"></i>Change Password</h6>
+      <form method="POST" action="{{ url_for('customer.change_password') }}" class="show-loader">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Current Password</label>
+            <input type="password" name="current_password" class="form-control" required />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">New Password</label>
+            <input type="password" name="new_password" class="form-control" required minlength="6" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Confirm New Password</label>
+            <input type="password" name="confirm_password" class="form-control" required minlength="6" />
+          </div>
+        </div>
+        <div class="mt-3 text-end">
+          <button type="submit" class="btn btn-outline-navy px-4"><i class="fa-solid fa-shield-halved me-2"></i>Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

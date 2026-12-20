@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Sign In{% endblock %}
+
+{% block public_content %}
+<div class="auth-wrapper align-items-center justify-content-center p-3 p-md-4">
+  <div class="container" style="max-width: 960px;">
+    <div class="auth-card row g-0">
+      <!-- Left Branding Panel -->
+      <div class="col-lg-5 auth-side-panel d-none d-lg-flex">
+        <div>
+          <a href="{{ url_for('auth.index') }}" class="d-flex align-items-center gap-2 text-white text-decoration-none mb-4">
+            <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Logo" width="42" height="42" />
+            <div>
+              <div class="fw-bold fs-5 lh-1">{{ app_name }}</div>
+              <small class="text-warning fw-semibold">DIGITAL BANKING</small>
+            </div>
+          </a>
+          <h3 class="fw-bold mb-3">Welcome Back to Safe Banking</h3>
+          <p class="text-white-50 small mb-4">
+            Sign in with your role-verified credentials to access real-time balances, transfers,
+            transaction receipts, or administrator branch controls.
+          </p>
+          <div class="d-grid gap-2 small">
+            <div class="d-flex align-items-center gap-2 text-white-50">
+              <i class="fa-solid fa-shield-halved text-warning"></i> Password hashing &amp; CSRF protection
+            </div>
+            <div class="d-flex align-items-center gap-2 text-white-50">
+              <i class="fa-solid fa-database text-warning"></i> Atomic SQLite transaction ledger
+            </div>
+            <div class="d-flex align-items-center gap-2 text-white-50">
+              <i class="fa-solid fa-file-pdf text-warning"></i> Instant PDF receipts &amp; reports
+            </div>
+          </div>
+        </div>
+        <div class="small text-white-50 pt-4 border-top border-secondary border-opacity-25">
+          IFSC: <strong class="text-white">{{ bank_ifsc }}</strong> &bull; BCA Minor Project
+        </div>
+      </div>
+
+      <!-- Right Form Panel -->
+      <div class="col-lg-7 p-4 p-md-5 bg-white">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h4 class="fw-bold mb-1" style="color: var(--navy-900);">Sign In</h4>
+            <p class="text-muted small mb-0">Choose your portal and enter your credentials</p>
+          </div>
+          <a href="{{ url_for('auth.index') }}" class="btn btn-sm btn-light rounded-pill">
+            <i class="fa-solid fa-arrow-left me-1"></i> Home
+          </a>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show py-2 small" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- Role Toggle -->
+        <div class="btn-group w-100 role-toggle mb-4 border p-1 rounded-3 bg-light" role="group">
+          <button type="button" id="btnCustomerRole" class="btn btn-sm {{ 'active' if active_role == 'customer' else '' }}" onclick="switchRole('customer')">
+            <i class="fa-solid fa-user me-1"></i> Customer
+          </button>
+          <button type="button" id="btnAdminRole" class="btn btn-sm {{ 'active' if active_role == 'admin' else '' }}" onclick="switchRole('admin')">
+            <i class="fa-solid fa-user-shield me-1"></i> Administrator
+          </button>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.login') }}" class="show-loader" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <input type="hidden" name="role" id="roleInput" value="{{ active_role }}" />
+
+          <div class="mb-3">
+            <label for="identifierInput" class="form-label fw-semibold small" id="identifierLabel">
+              {{ 'Admin Username or Email' if active_role == 'admin' else 'Registered Email Address' }}
+            </label>
+            <div class="input-group">
+              <span class="input-group-text bg-light"><i class="fa-solid fa-envelope text-muted"></i></span>
+              <input type="text" class="form-control" id="identifierInput" name="identifier"
+                     value="{{ identifier or '' }}" required
+                     placeholder="{{ 'admin' if active_role == 'admin' else 'aarav.sharma@example.com' }}" />
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="passwordInput" class="form-label fw-semibold small">Password</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light"><i class="fa-solid fa-lock text-muted"></i></span>
+              <input type="password" class="form-control" id="passwordInput" name="password" required placeholder="Enter your password" />
+              <button class="btn btn-outline-secondary" type="button" data-toggle-password="#passwordInput" aria-label="Show password">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-navy w-100 py-2 mt-2">
+            <i class="fa-solid fa-right-to-bracket me-2"></i> Sign In Securely
+          </button>
+        </form>
+
+        <div class="text-center mt-3 small">
+          New to {{ app_name }}?
+          <a href="{{ url_for('auth.register') }}" class="fw-bold text-decoration-none" style="color: var(--navy-700);">Open a Bank Account</a>
+        </div>
+
+        <div class="demo-hint mt-4">
+          <div class="fw-bold text-dark mb-1"><i class="fa-solid fa-circle-info text-primary me-1"></i> Demo Credentials (For Project Viva)</div>
+          <div class="d-flex flex-column gap-1 text-muted">
+            <div><strong>Admin:</strong> <code>admin</code> / <code>Admin@123</code></div>
+            <div><strong>Customer:</strong> <code>aarav.sharma@example.com</code> / <code>Bank@123</code></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchRole(role) {
+  document.getElementById("roleInput").value = role;
+  document.getElementById("btnCustomerRole").classList.toggle("active", role === "customer");
+  document.getElementById("btnAdminRole").classList.toggle("active", role === "admin");
+  const label = document.getElementById("identifierLabel");
+  const input = document.getElementById("identifierInput");
+  if (role === "admin") {
+    label.textContent = "Admin Username or Email";
+    input.placeholder = "admin";
+  } else {
+    label.textContent = "Registered Email Address";
+    input.placeholder = "aarav.sharma@example.com";
+  }
+}
+</script>
+{% endblock %}

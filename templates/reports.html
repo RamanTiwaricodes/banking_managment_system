@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Reports & Analytics{% endblock %}
+{% block page_heading %}Reports &amp; Export Center{% endblock %}
+{% block page_subheading %}Generate date-filtered banking transaction reports in PDF or CSV format{% endblock %}
+
+{% block content %}
+<div class="bank-card p-3 p-md-4 mb-4">
+  <form method="GET" action="{{ url_for('admin.reports') }}" class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold mb-1">Transaction Type</label>
+      <select name="type" class="form-select form-select-sm">
+        <option value="">All Types</option>
+        <option value="deposit" {{ 'selected' if txn_type == 'deposit' else '' }}>Deposits</option>
+        <option value="withdrawal" {{ 'selected' if txn_type == 'withdrawal' else '' }}>Withdrawals</option>
+        <option value="transfer_out" {{ 'selected' if txn_type == 'transfer_out' else '' }}>Transfers Out</option>
+        <option value="transfer_in" {{ 'selected' if txn_type == 'transfer_in' else '' }}>Transfers In</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold mb-1">From Date</label>
+      <input type="date" name="date_from" value="{{ date_from }}" class="form-control form-control-sm" />
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold mb-1">To Date</label>
+      <input type="date" name="date_to" value="{{ date_to }}" class="form-control form-control-sm" />
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-navy btn-sm flex-grow-1"><i class="fa-solid fa-filter me-1"></i> Generate</button>
+      <a href="{{ url_for('admin.export_report', fmt='pdf', type=txn_type, date_from=date_from, date_to=date_to) }}" class="btn btn-danger btn-sm" title="Export PDF">
+        <i class="fa-solid fa-file-pdf"></i> PDF
+      </a>
+      <a href="{{ url_for('admin.export_report', fmt='csv', type=txn_type, date_from=date_from, date_to=date_to) }}" class="btn btn-success btn-sm" title="Export CSV">
+        <i class="fa-solid fa-file-csv"></i> CSV
+      </a>
+    </div>
+  </form>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="bank-card kpi-card">
+      <div class="kpi-label">Matching Records</div>
+      <div class="kpi-value mt-1">{{ total_count }}</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="bank-card kpi-card kpi-emerald">
+      <div class="kpi-label">Total Credits</div>
+      <div class="kpi-value mt-1 fs-4 text-success">{{ total_credits | inr }}</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="bank-card kpi-card kpi-crimson">
+      <div class="kpi-label">Total Debits</div>
+      <div class="kpi-value mt-1 fs-4 text-danger">{{ total_debits | inr }}</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="bank-card kpi-card kpi-gold">
+      <div class="kpi-label">Net Cash Flow</div>
+      <div class="kpi-value mt-1 fs-4">{{ net_flow | inr }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="bank-card p-3 p-md-4 mb-4">
+  <h6 class="fw-bold mb-3" style="color: var(--navy-900);">6-Month Inflow vs Outflow Trend</h6>
+  <div class="chart-box">
+    <canvas id="reportMonthlyChart"></canvas>
+  </div>
+</div>
+
+<div class="bank-card overflow-hidden">
+  <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+    <h6 class="fw-bold mb-0" style="color: var(--navy-900);">Report Preview (Latest 25 of {{ total_count }})</h6>
+  </div>
+  <div class="table-responsive">
+    <table class="table bank-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Reference</th>
+          <th>Customer</th>
+          <th>Account</th>
+          <th>Type</th>
+          <th class="text-end">Amount</th>
+          <th class="text-end">Balance After</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in transactions %}
+        {% set is_credit = t.transaction_type in ('deposit', 'transfer_in') %}
+        <tr>
+          <td class="small text-muted">{{ t.created_at[:10] }}</td>
+          <td class="font-monospace small">{{ t.reference_id }}</td>
+          <td class="small">{{ t.full_name }}</td>
+          <td class="font-monospace small">{{ t.account_number }}</td>
+          <td><span class="status-pill pill-{{ t.transaction_type }}">{{ t.transaction_type.replace('_', ' ') }}</span></td>
+          <td class="text-end fw-bold {{ 'text-success' if is_credit else 'text-danger' }}">{{ '+' if is_credit else '-' }}{{ t.amount | inr }}</td>
+          <td class="text-end small">{{ t.balance_after | inr }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No records found for selected period.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const rData = {{ monthly_data | tojson }};
+  renderMonthlyChart("reportMonthlyChart", rData.labels, rData.deposits, rData.withdrawals);
+</script>
+{% endblock %}

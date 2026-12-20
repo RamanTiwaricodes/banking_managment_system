@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="navyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B2545"/>
+      <stop offset="100%" stop-color="#1D4E89"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5C451"/>
+      <stop offset="100%" stop-color="#D49B27"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#navyGrad)"/>
+  <path d="M32 14 L50 24 L14 24 Z" fill="url(#goldGrad)"/>
+  <rect x="17" y="27" width="6" height="17" rx="1.5" fill="#FFFFFF"/>
+  <rect x="29" y="27" width="6" height="17" rx="1.5" fill="#FFFFFF"/>
+  <rect x="41" y="27" width="6" height="17" rx="1.5" fill="#FFFFFF"/>
+  <rect x="13" y="46" width="38" height="4.5" rx="2" fill="url(#goldGrad)"/>
+</svg>

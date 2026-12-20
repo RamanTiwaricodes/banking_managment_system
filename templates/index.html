@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}Modern Digital Banking{% endblock %}
+
+{% block public_content %}
+<nav class="navbar navbar-expand-lg navbar-dark landing-nav sticky-top">
+  <div class="container py-1">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{{ url_for('auth.index') }}">
+      <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Logo" width="36" height="36" />
+      <span>{{ app_name }}</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+        <li class="nav-item"><a class="nav-link text-white-50" href="#features">Features</a></li>
+        <li class="nav-item"><a class="nav-link text-white-50" href="#services">Services</a></li>
+        <li class="nav-item"><a class="nav-link text-white-50" href="#security">Security</a></li>
+        <li class="nav-item ms-lg-2">
+          <a href="{{ url_for('auth.login', role='admin') }}" class="btn btn-outline-light btn-sm px-3 rounded-3">Admin Login</a>
+        </li>
+        <li class="nav-item">
+          <a href="{{ url_for('auth.login', role='customer') }}" class="btn btn-gold btn-sm px-3">Customer Login</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<section class="hero-section">
+  <div class="container position-relative">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="badge rounded-pill px-3 py-2 mb-3" style="background: rgba(240,188,77,0.2); color: #f0bc4d; font-weight: 700;">
+          <i class="fa-solid fa-shield-halved me-1"></i> TRUSTED DIGITAL BANKING PLATFORM
+        </span>
+        <h1 class="display-4 fw-extrabold mb-3" style="font-weight: 800; letter-spacing: -0.02em;">
+          Smart, Secure &amp; Seamless <span style="color: #f0bc4d;">Banking Management</span>
+        </h1>
+        <p class="lead text-white-50 mb-4 pe-lg-5">
+          Manage Savings and Current accounts, instant fund transfers, deposits, withdrawals,
+          beneficiaries, PDF statements, and real-time analytics inside one modern web portal.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{{ url_for('auth.register') }}" class="btn btn-gold btn-lg px-4">
+            <i class="fa-solid fa-user-plus me-2"></i> Open New Account
+          </a>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg px-4 rounded-3">
+            <i class="fa-solid fa-right-to-bracket me-2"></i> Sign In to Portal
+          </a>
+        </div>
+        <div class="row g-3 mt-4 pt-2 text-white-50 small">
+          <div class="col-auto"><i class="fa-solid fa-check-circle text-warning me-1"></i> Atomic Transfers</div>
+          <div class="col-auto"><i class="fa-solid fa-check-circle text-warning me-1"></i> CSRF &amp; Hash Protected</div>
+          <div class="col-auto"><i class="fa-solid fa-check-circle text-warning me-1"></i> PDF Receipts &amp; Statements</div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="hero-glass-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <div class="small text-white-50">SAMPLE VIRTUAL ACCOUNT</div>
+              <div class="fw-bold fs-5">Savings Account</div>
+            </div>
+            <div class="chip-badge"></div>
+          </div>
+          <div class="account-number-mono text-white mb-4">1002 &bull;&bull;&bull;&bull; &bull;&bull;01</div>
+          <div class="row g-3">
+            <div class="col-6">
+              <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.08);">
+                <div class="small text-white-50">Instant Transfers</div>
+                <div class="fw-bold fs-6 text-warning"><i class="fa-solid fa-bolt me-1"></i> 24&times;7 Online</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.08);">
+                <div class="small text-white-50">Security Layer</div>
+                <div class="fw-bold fs-6 text-info"><i class="fa-solid fa-lock me-1"></i> Role-Based</div>
+              </div>
+            </div>
+          </div>
+          <hr class="border-light opacity-25 my-3" />
+          <div class="d-flex justify-content-between small text-white-50">
+            <span>IFSC: <strong class="text-white">{{ bank_ifsc }}</strong></span>
+            <span>Status: <strong class="text-success">System Live</strong></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="py-5 bg-white">
+  <div class="container py-3">
+    <div class="text-center mb-5">
+      <div class="text-uppercase fw-bold small" style="color: var(--gold-500); letter-spacing: 0.08em;">Core Capabilities</div>
+      <h2 class="fw-bold mt-1" style="color: var(--navy-900);">Built Like a Real Modern Banking Platform</h2>
+    </div>
+    <div class="row g-4">
+      {% set cards = [
+        ("fa-building-columns", "Account Management", "Create, approve, freeze, and monitor Savings and Current accounts with unique 12-digit numbers."),
+        ("fa-money-bill-transfer", "ACID Fund Transfers", "Real-time transfers between accounts using SQLite database transactions to prevent partial updates."),
+        ("fa-chart-pie", "Interactive Analytics", "Track monthly inflows, outflows, and transaction breakdowns powered by dynamic Chart.js visuals."),
+        ("fa-file-pdf", "PDF Receipts & Statements", "Download instant branded PDF receipts for every transaction and date-filtered account statements."),
+        ("fa-address-book", "Saved Beneficiaries", "Save trusted recipients once and send funds in seconds with pre-filled beneficiary details."),
+        ("fa-shield-halved", "Bank-Grade Security", "Werkzeug password hashing, CSRF tokens, parameterized SQL queries, and strict role-based sessions.")
+      ] %}
+      {% for icon, title, desc in cards %}
+      <div class="col-md-6 col-lg-4">
+        <div class="bank-card bank-card-hover p-4 h-100">
+          <div class="kpi-icon mb-3" style="background: var(--navy-100); color: var(--navy-900);">
+            <i class="fa-solid {{ icon }}"></i>
+          </div>
+          <h5 class="fw-bold mb-2" style="color: var(--navy-900);">{{ title }}</h5>
+          <p class="text-muted small mb-0">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section id="services" class="py-5" style="background: var(--canvas);">
+  <div class="container py-2">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <div class="bank-card p-4 p-md-5 h-100 border-0" style="background: linear-gradient(135deg, #0b2545, #1d4e89); color: #fff;">
+          <span class="badge bg-warning text-dark mb-3">ADMINISTRATOR PORTAL</span>
+          <h3 class="fw-bold mb-3">Complete Branch Control</h3>
+          <ul class="list-unstyled d-grid gap-2 text-white-50 mb-4">
+            <li><i class="fa-solid fa-check text-warning me-2"></i> Customer onboarding, editing, deactivation &amp; deletion</li>
+            <li><i class="fa-solid fa-check text-warning me-2"></i> Approve or reject new account applications</li>
+            <li><i class="fa-solid fa-check text-warning me-2"></i> Branch-wide KPI cards &amp; monthly analytics charts</li>
+            <li><i class="fa-solid fa-check text-warning me-2"></i> Generate PDF &amp; CSV transaction reports by date range</li>
+          </ul>
+          <a href="{{ url_for('auth.login', role='admin') }}" class="btn btn-gold">Open Admin Login</a>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="bank-card p-4 p-md-5 h-100">
+          <span class="badge bg-primary-subtle text-primary mb-3">CUSTOMER PORTAL</span>
+          <h3 class="fw-bold mb-3" style="color: var(--navy-900);">Everyday Banking Simplified</h3>
+          <ul class="list-unstyled d-grid gap-2 text-muted mb-4">
+            <li><i class="fa-solid fa-check text-success me-2"></i> Self-registration with instant account application</li>
+            <li><i class="fa-solid fa-check text-success me-2"></i> Real-time balance view, deposits, withdrawals &amp; transfers</li>
+            <li><i class="fa-solid fa-check text-success me-2"></i> Searchable transaction history with pagination &amp; filters</li>
+            <li><i class="fa-solid fa-check text-success me-2"></i> Manage profile, change password &amp; download receipts</li>
+          </ul>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-navy">Create Customer Account</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="security" class="py-5 bg-white border-top">
+  <div class="container text-center">
+    <h4 class="fw-bold mb-2" style="color: var(--navy-900);">Academic BCA Minor Project</h4>
+    <p class="text-muted small mx-auto mb-0" style="max-width: 680px;">
+      Built with Python Flask, SQLite, Bootstrap 5, Chart.js, Font Awesome, and ReportLab.
+      All customer names, accounts, and balances inside this portal are strictly fictional dummy data for demonstration.
+    </p>
+  </div>
+</section>
+
+<footer class="py-4 text-center text-white-50 small" style="background: var(--navy-950);">
+  <div class="container">
+    &copy; 2026 {{ app_name }} &mdash; {{ app_tagline }} | IFSC: {{ bank_ifsc }}
+  </div>
+</footer>
+{% endblock %}

@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_heading %}Administrator Dashboard{% endblock %}
+{% block page_subheading %}Real-time overview of branch customers, accounts, deposits, and transactions{% endblock %}
+
+{% block content %}
+<!-- KPI Row -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="bank-card bank-card-hover kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="kpi-label">Total Customers</div>
+          <div class="kpi-value mt-1">{{ stats.total_customers }}</div>
+          <div class="small text-muted mt-1"><span class="text-success fw-semibold">{{ stats.active_customers }}</span> active</div>
+        </div>
+        <span class="kpi-icon" style="background:#e8f0fa; color:#0b2545;"><i class="fa-solid fa-users"></i></span>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="bank-card bank-card-hover kpi-card kpi-gold h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="kpi-label">Total Accounts</div>
+          <div class="kpi-value mt-1">{{ stats.total_accounts }}</div>
+          <div class="small text-muted mt-1">
+            <span class="text-warning fw-semibold">{{ stats.pending_accounts }}</span> pending approval
+          </div>
+        </div>
+        <span class="kpi-icon" style="background:#fffbeb; color:#b45309;"><i class="fa-solid fa-building-columns"></i></span>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="bank-card bank-card-hover kpi-card kpi-emerald h-100">
+      <div class="d-flex justify-content-between align-items-start gap-2">
+        <div class="min-w-0">
+          <div class="kpi-label">Total Deposits</div>
+          <div class="kpi-value mt-1 text-nowrap" style="font-size: 1.28rem;">{{ stats.total_deposits | inr }}</div>
+          <div class="small text-muted mt-1">Balance: {{ stats.total_balance | inr }}</div>
+        </div>
+        <span class="kpi-icon flex-shrink-0" style="background:#ecfdf5; color:#047857;"><i class="fa-solid fa-arrow-trend-up"></i></span>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="bank-card bank-card-hover kpi-card kpi-crimson h-100">
+      <div class="d-flex justify-content-between align-items-start gap-2">
+        <div class="min-w-0">
+          <div class="kpi-label">Total Withdrawals</div>
+          <div class="kpi-value mt-1 text-nowrap" style="font-size: 1.28rem;">{{ stats.total_withdrawals | inr }}</div>
+          <div class="small text-muted mt-1">{{ stats.total_transactions }} total transactions</div>
+        </div>
+        <span class="kpi-icon flex-shrink-0" style="background:#fef2f2; color:#b91c1c;"><i class="fa-solid fa-arrow-trend-down"></i></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="bank-card p-3 p-md-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h6 class="fw-bold mb-0" style="color: var(--navy-900);">Monthly Cash Flow Analytics</h6>
+          <small class="text-muted">Inflows (deposits &amp; credits) vs Outflows (withdrawals &amp; debits)</small>
+        </div>
+        <span class="badge bg-light text-dark border">Last 6 Months</span>
+      </div>
+      <div class="chart-box">
+        <canvas id="adminMonthlyChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="bank-card p-3 p-md-4 h-100">
+      <div class="mb-3">
+        <h6 class="fw-bold mb-0" style="color: var(--navy-900);">Transaction Activity Mix</h6>
+        <small class="text-muted">Distribution by transaction category</small>
+      </div>
+      <div class="chart-box">
+        <canvas id="adminActivityChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Pending Approvals & Recent Transactions -->
+<div class="row g-3">
+  {% if pending_accounts %}
+  <div class="col-12">
+    <div class="bank-card overflow-hidden border-warning border-opacity-50">
+      <div class="p-3 bg-warning bg-opacity-10 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h6 class="fw-bold mb-0 text-dark">
+          <i class="fa-solid fa-clock text-warning me-2"></i>Pending Account Applications ({{ pending_accounts | length }})
+        </h6>
+        <a href="{{ url_for('admin.accounts', status='pending') }}" class="btn btn-sm btn-outline-navy">View All</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table bank-table">
+          <thead>
+            <tr>
+              <th>Account No</th>
+              <th>Customer</th>
+              <th>Type</th>
+              <th>Applied On</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for acct in pending_accounts %}
+            <tr>
+              <td class="fw-semibold font-monospace">{{ acct.account_number }}</td>
+              <td>{{ acct.full_name }} <span class="text-muted small">({{ acct.customer_code }})</span></td>
+              <td>{{ acct.account_type }}</td>
+              <td class="small text-muted">{{ acct.created_at[:16] }}</td>
+              <td class="text-end">
+                <form method="POST" action="{{ url_for('admin.update_account_status', account_id=acct.id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <input type="hidden" name="status" value="active" />
+                  <button type="submit" class="btn btn-sm btn-success rounded-pill px-3">
+                    <i class="fa-solid fa-check me-1"></i> Approve
+                  </button>
+                </form>
+                <form method="POST" action="{{ url_for('admin.update_account_status', account_id=acct.id) }}" class="d-inline" data-confirm="Reject this account application?">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <input type="hidden" name="status" value="rejected" />
+                  <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                    <i class="fa-solid fa-xmark me-1"></i> Reject
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="col-12">
+    <div class="bank-card overflow-hidden">
+      <div class="p-3 d-flex justify-content-between align-items-center border-bottom flex-wrap gap-2">
+        <h6 class="fw-bold mb-0" style="color: var(--navy-900);"><i class="fa-solid fa-clock-rotate-left me-2"></i>Recent Branch Transactions</h6>
+        <a href="{{ url_for('admin.transactions') }}" class="btn btn-sm btn-outline-navy">View Full Ledger</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table bank-table">
+          <thead>
+            <tr>
+              <th>Reference ID</th>
+              <th>Customer</th>
+              <th>Account</th>
+              <th>Type</th>
+              <th>Date</th>
+              <th class="text-end">Amount</th>
+              <th class="text-end">Receipt</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in recent_txns %}
+            {% set is_credit = t.transaction_type in ('deposit', 'transfer_in') %}
+            <tr>
+              <td class="font-monospace small fw-semibold">{{ t.reference_id }}</td>
+              <td>{{ t.full_name }}</td>
+              <td class="font-monospace small">{{ t.account_number }}</td>
+              <td>
+                <span class="status-pill pill-{{ t.transaction_type }}">
+                  {{ t.transaction_type.replace('_', ' ') }}
+                </span>
+              </td>
+              <td class="small text-muted">{{ t.created_at[:16] }}</td>
+              <td class="text-end fw-bold {{ 'text-success' if is_credit else 'text-danger' }}">
+                {{ '+' if is_credit else '-' }}{{ t.amount | inr }}
+              </td>
+              <td class="text-end">
+                <a href="{{ url_for('banking.receipt', reference_id=t.reference_id) }}" class="btn btn-sm btn-light border" title="Download PDF Receipt">
+                  <i class="fa-solid fa-file-pdf text-danger"></i>
+                </a>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-center text-muted py-4">No transactions recorded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const mData = {{ monthly_data | tojson }};
+  const tData = {{ type_data | tojson }};
+  renderMonthlyChart("adminMonthlyChart", mData.labels, mData.deposits, mData.withdrawals);
+  renderBreakdownChart("adminActivityChart", tData.labels, tData.counts);
+</script>
+{% endblock %}

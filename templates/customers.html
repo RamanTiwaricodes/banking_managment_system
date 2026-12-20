@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% block title %}Manage Customers{% endblock %}
+{% block page_heading %}Customer Management{% endblock %}
+{% block page_subheading %}Search, add, edit, deactivate, or remove customer profiles{% endblock %}
+
+{% block content %}
+<div class="bank-card p-3 mb-3">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <form class="d-flex flex-wrap gap-2 flex-grow-1" method="GET" action="{{ url_for('admin.customers') }}">
+      <input type="text" name="search" value="{{ search }}" class="form-control form-control-sm" style="max-width: 280px;" placeholder="Search name, email, phone, account no..." />
+      <select name="status" class="form-select form-select-sm" style="max-width: 160px;">
+        <option value="">All Status</option>
+        <option value="active" {{ 'selected' if status == 'active' else '' }}>Active</option>
+        <option value="inactive" {{ 'selected' if status == 'inactive' else '' }}>Inactive</option>
+        <option value="suspended" {{ 'selected' if status == 'suspended' else '' }}>Suspended</option>
+      </select>
+      <button type="submit" class="btn btn-sm btn-outline-navy"><i class="fa-solid fa-magnifying-glass me-1"></i> Search</button>
+      {% if search or status %}
+        <a href="{{ url_for('admin.customers') }}" class="btn btn-sm btn-light">Reset</a>
+      {% endif %}
+    </form>
+    <button type="button" class="btn btn-navy btn-sm" data-bs-toggle="modal" data-bs-target="#addCustomerModal">
+      <i class="fa-solid fa-user-plus me-1"></i> Add New Customer
+    </button>
+  </div>
+</div>
+
+<div class="bank-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table bank-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Customer</th>
+          <th>Contact</th>
+          <th>Accounts</th>
+          <th class="text-end">Total Balance</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in customers %}
+        <tr>
+          <td class="font-monospace small fw-bold">{{ c.customer_code }}</td>
+          <td>
+            <div class="fw-semibold">{{ c.full_name }}</div>
+            <div class="small text-muted">{{ c.city or '-' }}</div>
+          </td>
+          <td class="small">
+            <div>{{ c.email }}</div>
+            <div class="text-muted">{{ c.phone }}</div>
+          </td>
+          <td class="small">
+            <span class="badge bg-light text-dark border">{{ c.account_count }} acct(s)</span>
+            {% if c.account_numbers %}
+              <div class="font-monospace text-muted mt-1" style="font-size: 0.72rem;">{{ c.account_numbers }}</div>
+            {% endif %}
+          </td>
+          <td class="text-end fw-bold" style="color: var(--navy-900);">{{ c.total_balance | inr }}</td>
+          <td><span class="status-pill pill-{{ c.status }}">{{ c.status }}</span></td>
+          <td class="text-end text-nowrap">
+            <button type="button" class="btn btn-sm btn-light border" title="Edit Customer"
+                    data-bs-toggle="modal" data-bs-target="#editCustomerModal{{ c.id }}">
+              <i class="fa-solid fa-pen-to-square text-primary"></i>
+            </button>
+            <form method="POST" action="{{ url_for('admin.toggle_customer_status', customer_id=c.id) }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="hidden" name="status" value="{{ 'inactive' if c.status == 'active' else 'active' }}" />
+              <button type="submit" class="btn btn-sm btn-light border" title="{{ 'Deactivate' if c.status == 'active' else 'Activate' }}">
+                <i class="fa-solid {{ 'fa-ban text-warning' if c.status == 'active' else 'fa-circle-check text-success' }}"></i>
+              </button>
+            </form>
+            <form method="POST" action="{{ url_for('admin.delete_customer', customer_id=c.id) }}" class="d-inline"
+                  data-confirm="Delete customer '{{ c.full_name }}' and all linked accounts/transactions? This cannot be undone.">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button type="submit" class="btn btn-sm btn-light border" title="Delete Customer">
+                <i class="fa-solid fa-trash text-danger"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+
+        <!-- Edit Modal -->
+        <div class="modal fade" id="editCustomerModal{{ c.id }}" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+              <form method="POST" action="{{ url_for('admin.edit_customer', customer_id=c.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <div class="modal-header text-white" style="background: var(--navy-900);">
+                  <h6 class="modal-title fw-bold">Edit Customer &mdash; {{ c.customer_code }}</h6>
+                  <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label small fw-semibold">Full Name</label>
+                      <input type="text" name="full_name" class="form-control" value="{{ c.full_name }}" required />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small fw-semibold">Email</label>
+                      <input type="email" name="email" class="form-control" value="{{ c.email }}" required />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small fw-semibold">Phone</label>
+                      <input type="tel" name="phone" class="form-control" value="{{ c.phone }}" required />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small fw-semibold">City</label>
+                      <input type="text" name="city" class="form-control" value="{{ c.city }}" />
+                    </div>
+                    <div class="col-md-8">
+                      <label class="form-label small fw-semibold">Address</label>
+                      <input type="text" name="address" class="form-control" value="{{ c.address }}" required />
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label small fw-semibold">Status</label>
+                      <select name="status" class="form-select">
+                        <option value="active" {{ 'selected' if c.status == 'active' else '' }}>Active</option>
+                        <option value="inactive" {{ 'selected' if c.status == 'inactive' else '' }}>Inactive</option>
+                        <option value="suspended" {{ 'selected' if c.status == 'suspended' else '' }}>Suspended</option>
+                      </select>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small fw-semibold">Date of Birth</label>
+                      <input type="date" name="date_of_birth" class="form-control" value="{{ c.date_of_birth or '' }}" />
+                    </div>
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                  <button type="submit" class="btn btn-navy">Save Changes</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No customers match your search.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if total_pages > 1 %}
+  <div class="p-3 border-top d-flex justify-content-between align-items-center small">
+    <span class="text-muted">Showing page {{ page }} of {{ total_pages }} ({{ total }} total)</span>
+    <nav>
+      <ul class="pagination pagination-sm mb-0">
+        {% for p in range(1, total_pages + 1) %}
+          <li class="page-item {{ 'active' if p == page else '' }}">
+            <a class="page-link" href="{{ url_for('admin.customers', page=p, search=search, status=status) }}">{{ p }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Add Customer Modal -->
+<div class="modal fade" id="addCustomerModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <form method="POST" action="{{ url_for('admin.add_customer') }}" class="show-loader">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="modal-header text-white" style="background: var(--navy-900);">
+          <h6 class="modal-title fw-bold"><i class="fa-solid fa-user-plus me-2"></i>Add New Customer</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Full Name *</label>
+              <input type="text" name="full_name" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Email *</label>
+              <input type="email" name="email" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Phone (10 digits) *</label>
+              <input type="tel" name="phone" class="form-control" required pattern="\d{10}" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Temporary Password *</label>
+              <input type="password" name="password" class="form-control" required minlength="6" placeholder="e.g. Bank@123" />
+            </div>
+            <div class="col-md-8">
+              <label class="form-label small fw-semibold">Address *</label>
+              <input type="text" name="address" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">City</label>
+              <input type="text" name="city" class="form-control" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Account Type</label>
+              <select name="account_type" class="form-select">
+                <option value="Savings">Savings</option>
+                <option value="Current">Current</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Opening Deposit (₹)</label>
+              <input type="number" step="0.01" min="0" name="initial_balance" class="form-control" value="0" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Date of Birth</label>
+              <input type="date" name="date_of_birth" class="form-control" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-navy">Create Customer &amp; Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

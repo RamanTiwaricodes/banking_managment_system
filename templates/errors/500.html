@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ code or 500 }} - {{ title or 'Server Error' }}{% endblock %}
+
+{% block public_content %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center p-4" style="background: var(--canvas);">
+  <div class="bank-card p-5 text-center" style="max-width: 520px;">
+    <div class="display-1 fw-extrabold mb-2 text-danger" style="font-weight: 800;">{{ code or 500 }}</div>
+    <h4 class="fw-bold mb-2" style="color: var(--navy-800);">{{ title or 'Something Went Wrong' }}</h4>
+    <p class="text-muted mb-4">{{ message or 'An unexpected error occurred while processing your request. No financial changes were applied.' }}</p>
+    <a href="{{ url_for('auth.index') }}" class="btn btn-navy px-4"><i class="fa-solid fa-rotate-left me-2"></i>Return Safely</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="bank-card p-5 text-center mx-auto my-4" style="max-width: 520px;">
+  <div class="display-1 fw-extrabold mb-2 text-danger" style="font-weight: 800;">{{ code or 500 }}</div>
+  <h4 class="fw-bold mb-2" style="color: var(--navy-800);">{{ title or 'Something Went Wrong' }}</h4>
+  <p class="text-muted mb-4">{{ message or 'An unexpected error occurred while processing your request. No financial changes were applied.' }}</p>
+  <a href="{{ url_for('auth.index') }}" class="btn btn-navy px-4"><i class="fa-solid fa-rotate-left me-2"></i>Return Safely</a>
+</div>
+{% endblock %}

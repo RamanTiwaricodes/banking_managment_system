@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}Customer Dashboard{% endblock %}
+{% block page_heading %}Welcome, {{ customer.full_name.split()[0] }}!{% endblock %}
+{% block page_subheading %}Customer ID: {{ customer.customer_code }} &bull; Manage your accounts, transfers, and statements{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <!-- Virtual Account Balance Hero Card -->
+  <div class="col-lg-6">
+    <div class="account-hero-card h-100 d-flex flex-column justify-content-between">
+      <div class="d-flex justify-content-between align-items-start position-relative">
+        <div>
+          <div class="small text-white-50 text-uppercase fw-semibold" style="letter-spacing: 0.08em;">Available Total Balance</div>
+          <div class="display-6 fw-bold mt-1">{{ total_balance | inr }}</div>
+        </div>
+        <div class="chip-badge"></div>
+      </div>
+
+      {% if primary_account %}
+      <div class="my-3 position-relative">
+        <div class="small text-white-50 mb-1">Primary {{ primary_account.account_type }} Account</div>
+        <div class="account-number-mono">{{ primary_account.account_number }}</div>
+      </div>
+      <div class="d-flex justify-content-between align-items-end position-relative flex-wrap gap-2">
+        <div class="small text-white-50">
+          IFSC: <strong class="text-white">{{ primary_account.ifsc_code }}</strong> &bull;
+          Branch: <strong class="text-white">{{ primary_account.branch_code }}</strong>
+        </div>
+        <span class="badge rounded-pill {{ 'bg-success' if primary_account.status == 'active' else 'bg-warning text-dark' }} px-3 py-2 text-uppercase">
+          {{ primary_account.status }}
+        </span>
+      </div>
+      {% else %}
+      <div class="my-3 text-white-50 small">You do not have an account yet. Apply from My Accounts.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Quick Actions & Summary -->
+  <div class="col-lg-6">
+    <div class="bank-card p-3 p-md-4 h-100 d-flex flex-column justify-content-between">
+      <div>
+        <h6 class="fw-bold mb-3" style="color: var(--navy-900);">Quick Banking Actions</h6>
+        <div class="row g-2 mb-3">
+          <div class="col-6 col-sm-3">
+            <a href="{{ url_for('banking.operations', tab='deposit') }}" class="quick-action-btn h-100">
+              <span class="qa-icon"><i class="fa-solid fa-circle-arrow-down"></i></span>
+              <span>Deposit</span>
+            </a>
+          </div>
+          <div class="col-6 col-sm-3">
+            <a href="{{ url_for('banking.operations', tab='withdraw') }}" class="quick-action-btn h-100">
+              <span class="qa-icon"><i class="fa-solid fa-circle-arrow-up"></i></span>
+              <span>Withdraw</span>
+            </a>
+          </div>
+          <div class="col-6 col-sm-3">
+            <a href="{{ url_for('banking.operations', tab='transfer') }}" class="quick-action-btn h-100">
+              <span class="qa-icon"><i class="fa-solid fa-paper-plane"></i></span>
+              <span>Transfer</span>
+            </a>
+          </div>
+          <div class="col-6 col-sm-3">
+            <a href="{{ url_for('banking.statement_pdf') }}" class="quick-action-btn h-100">
+              <span class="qa-icon"><i class="fa-solid fa-file-pdf"></i></span>
+              <span>Statement</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-2 pt-2 border-top">
+        <div class="col-4 text-center">
+          <div class="small text-muted">Accounts</div>
+          <div class="fw-bold fs-5" style="color: var(--navy-900);">{{ accounts | length }}</div>
+        </div>
+        <div class="col-4 text-center border-start border-end">
+          <div class="small text-muted">Transactions</div>
+          <div class="fw-bold fs-5" style="color: var(--navy-900);">{{ total_txns }}</div>
+        </div>
+        <div class="col-4 text-center">
+          <div class="small text-muted">Profile</div>
+          <a href="{{ url_for('customer.profile') }}" class="fw-bold small text-decoration-none" style="color: var(--navy-700);">
+            Manage <i class="fa-solid fa-chevron-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Accounts Strip + Mini Chart -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-5">
+    <div class="bank-card p-3 p-md-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0" style="color: var(--navy-900);">My Bank Accounts</h6>
+        <a href="{{ url_for('customer.accounts') }}" class="small fw-semibold text-decoration-none">View All</a>
+      </div>
+      <div class="d-grid gap-2">
+        {% for a in accounts %}
+        <div class="p-3 rounded-3 border bg-light d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-bold small" style="color: var(--navy-900);">{{ a.account_type }} Account</div>
+            <div class="font-monospace small text-muted">{{ a.account_number }}</div>
+            <span class="status-pill pill-{{ a.status }} mt-1">{{ a.status }}</span>
+          </div>
+          <div class="text-end">
+            <div class="fw-bold fs-6" style="color: var(--navy-900);">{{ a.balance | inr }}</div>
+            <small class="text-muted">Available</small>
+          </div>
+        </div>
+        {% else %}
+        <div class="text-muted small py-3 text-center">No accounts found.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="bank-card p-3 p-md-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0" style="color: var(--navy-900);">My Monthly Cash Flow</h6>
+        <span class="badge bg-light text-dark border">Last 6 Months</span>
+      </div>
+      <div class="chart-box">
+        <canvas id="custMonthlyChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Transactions -->
+<div class="bank-card overflow-hidden">
+  <div class="p-3 d-flex justify-content-between align-items-center border-bottom">
+    <h6 class="fw-bold mb-0" style="color: var(--navy-900);"><i class="fa-solid fa-receipt me-2"></i>Recent Transactions</h6>
+    <a href="{{ url_for('banking.transactions') }}" class="btn btn-sm btn-outline-navy">Full History</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table bank-table">
+      <thead>
+        <tr>
+          <th>Reference</th>
+          <th>Account</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Date</th>
+          <th class="text-end">Amount</th>
+          <th class="text-end">Balance</th>
+          <th class="text-end">PDF</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in recent_txns %}
+        {% set is_credit = t.transaction_type in ('deposit', 'transfer_in') %}
+        <tr>
+          <td class="font-monospace small fw-semibold">{{ t.reference_id }}</td>
+          <td class="font-monospace small">{{ t.account_number }}</td>
+          <td><span class="status-pill pill-{{ t.transaction_type }}">{{ t.transaction_type.replace('_', ' ') }}</span></td>
+          <td class="small">{{ t.description }}</td>
+          <td class="small text-muted text-nowrap">{{ t.created_at[:16] }}</td>
+          <td class="text-end fw-bold {{ 'text-success' if is_credit else 'text-danger' }}">
+            {{ '+' if is_credit else '-' }}{{ t.amount | inr }}
+          </td>
+          <td class="text-end small">{{ t.balance_after | inr }}</td>
+          <td class="text-end">
+            <a href="{{ url_for('banking.receipt', reference_id=t.reference_id) }}" class="btn btn-sm btn-light border" title="Download Receipt">
+              <i class="fa-solid fa-file-pdf text-danger"></i>
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">No transactions yet. Use Deposit to fund your account.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const cMonthly = {{ monthly_data | tojson }};
+  renderMonthlyChart("custMonthlyChart", cMonthly.labels, cMonthly.deposits, cMonthly.withdrawals);
+</script>
+{% endblock %}

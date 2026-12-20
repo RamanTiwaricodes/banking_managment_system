@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Open Account{% endblock %}
+
+{% block public_content %}
+<div class="auth-wrapper align-items-center justify-content-center p-3 p-md-4">
+  <div class="container" style="max-width: 920px;">
+    <div class="auth-card bg-white p-4 p-md-5">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pb-3 border-bottom">
+        <div class="d-flex align-items-center gap-2">
+          <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Logo" width="38" height="38" />
+          <div>
+            <h4 class="fw-bold mb-0" style="color: var(--navy-900);">Customer Registration</h4>
+            <div class="text-muted small">Open your Savings or Current account with {{ app_name }}</div>
+          </div>
+        </div>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-navy btn-sm">
+          <i class="fa-solid fa-right-to-bracket me-1"></i> Already have an account?
+        </a>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show py-2 small" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('auth.register') }}" class="show-loader">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Full Name <span class="text-danger">*</span></label>
+            <input type="text" name="full_name" class="form-control" value="{{ form_data.get('full_name', '') }}" required placeholder="e.g. Rahul Verma" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Email Address <span class="text-danger">*</span></label>
+            <input type="email" name="email" class="form-control" value="{{ form_data.get('email', '') }}" required placeholder="rahul@example.com" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Phone Number (10 digits) <span class="text-danger">*</span></label>
+            <input type="tel" name="phone" class="form-control" value="{{ form_data.get('phone', '') }}" required pattern="\d{10}" placeholder="9876543210" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Date of Birth</label>
+            <input type="date" name="date_of_birth" class="form-control" value="{{ form_data.get('date_of_birth', '') }}" />
+          </div>
+          <div class="col-md-8">
+            <label class="form-label fw-semibold small">Residential Address <span class="text-danger">*</span></label>
+            <input type="text" name="address" class="form-control" value="{{ form_data.get('address', '') }}" required placeholder="House No., Street, Area" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">City</label>
+            <input type="text" name="city" class="form-control" value="{{ form_data.get('city', '') }}" placeholder="e.g. Pune" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Account Type <span class="text-danger">*</span></label>
+            <select name="account_type" class="form-select" required>
+              <option value="Savings" {{ 'selected' if form_data.get('account_type') == 'Savings' else '' }}>Savings Account</option>
+              <option value="Current" {{ 'selected' if form_data.get('account_type') == 'Current' else '' }}>Current Account</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">ID Proof Type</label>
+            <select name="id_proof_type" class="form-select">
+              <option value="Aadhaar">Aadhaar Card</option>
+              <option value="PAN">PAN Card</option>
+              <option value="Passport">Passport</option>
+              <option value="Driving License">Driving License</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">ID Proof Number (Masked/Demo)</label>
+            <input type="text" name="id_proof_number" class="form-control" value="{{ form_data.get('id_proof_number', '') }}" placeholder="XXXX-XXXX-1234" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Password <span class="text-danger">*</span></label>
+            <input type="password" name="password" class="form-control" required minlength="6" placeholder="Min 6 chars, letter + number" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Confirm Password <span class="text-danger">*</span></label>
+            <input type="password" name="confirm_password" class="form-control" required minlength="6" placeholder="Re-enter password" />
+          </div>
+        </div>
+
+        <div class="alert alert-info small mt-3 mb-3 py-2">
+          <i class="fa-solid fa-circle-info me-1"></i>
+          Your new account application is submitted with <strong>Pending</strong> status until approved by the bank administrator.
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+          <a href="{{ url_for('auth.index') }}" class="btn btn-light">Cancel</a>
+          <button type="submit" class="btn btn-navy px-4">
+            <i class="fa-solid fa-paper-plane me-2"></i> Submit Account Application
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
